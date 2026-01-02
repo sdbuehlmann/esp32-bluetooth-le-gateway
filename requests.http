@@ -1,0 +1,2 @@
+// Request available bluetooth LE devices
+GET http://192.168.178.65:80/bluetooth/devices
