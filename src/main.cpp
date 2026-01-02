@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include "config.h"
+#include "victron_bluetooth_handling.h"
 
 #ifndef WIFI_SSID
 #error "config.h missing or WIFI_SSID not defined"
@@ -45,8 +46,17 @@ void handleClient() {
 
   if (requestLine.startsWith("GET /bluetooth/devices")) {
 
+    std::vector<VictronDevice> victronDevices = scanVictronBluetoothDevices();
+
     String body = "{";
-    body += "\"devices\": []";
+    body += "\"devices\":[";
+    for (size_t i = 0; i < victronDevices.size(); i++) {
+      body += victronDevices[i].toJson();
+      if (i + 1 < victronDevices.size()) {
+        body += ",";
+      }
+    }
+    body += "]";
     body += "}";
 
     client.println("HTTP/1.1 200 OK");
@@ -70,6 +80,7 @@ void setup() {
   Serial.begin(9600);
   Serial.println("Hello world...");
 
+  setupVictronBluetoothHandling();
   setupWiFi();
 }
 
